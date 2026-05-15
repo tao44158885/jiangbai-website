@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理 - <%= profile.name %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="admin-body">
+
+  <!-- Admin Header -->
+  <header class="admin-header">
+    <div class="container">
+      <h2>后台管理系统 - <%= profile.name %></h2>
+      <div>
+        <a href="/" target="_blank" style="color:var(--gold-light);margin-right:20px;">查看前台</a>
+        <a href="/admin/logout" class="logout">退出登录</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Admin Nav -->
+  <nav class="admin-nav">
+    <div class="container">
+      <a href="#tab-profile" onclick="showTab('profile')" class="active" id="nav-profile">基本资料</a>
+      <a href="#tab-timeline" onclick="showTab('timeline')" id="nav-timeline">工作经历</a>
+      <a href="#tab-speeches" onclick="showTab('speeches')" id="nav-speeches">重要讲话</a>
+      <a href="#tab-skills" onclick="showTab('skills')" id="nav-skills">专业能力</a>
+      <a href="#tab-password" onclick="showTab('password')" id="nav-password">修改密码</a>
+    </div>
+  </nav>
+
+  <!-- Messages -->
+  <div class="admin-content">
+    <div class="container">
+      <% if (success) { %>
+        <div class="alert alert-success">
+          <% if (success === 'profile') { %>基本资料已更新！<% } %>
+          <% if (success === 'timeline') { %>工作经历已更新！<% } %>
+          <% if (success === 'speech') { %>重要讲话已更新！<% } %>
+          <% if (success === 'skill') { %>专业能力已更新！<% } %>
+          <% if (success === 'password') { %>密码已修改成功！<% } %>
+        </div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <!-- ============ TAB: PROFILE ============ -->
+      <div class="tab-content" id="tab-profile">
+        <div class="admin-card">
+          <h3>编辑基本资料</h3>
+          <form method="POST" action="/api/profile" enctype="multipart/form-data">
+            <input type="hidden" name="current_photo" value="<%= profile.photo_url %>">
+
+            <% if (profile.photo_url && profile.photo_url !== '/uploads/default-avatar.png') { %>
+              <img src="<%= profile.photo_url %>" class="photo-preview" alt="头像">
+            <% } %>
+            <div class="form-row">
+              <div class="form-group">
+                <label>更换头像</label>
+                <input type="file" name="photo" accept="image/*" style="padding:8px;">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>姓名</label>
+                <input type="text" name="name" value="<%= profile.name %>" required>
+              </div>
+              <div class="form-group">
+                <label>职务</label>
+                <input type="text" name="title" value="<%= profile.title %>" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>副标题 / 座右铭</label>
+              <input type="text" name="subtitle" value="<%= profile.subtitle %>">
+            </div>
+
+            <div class="form-group">
+              <label>个人简介</label>
+              <textarea name="bio" rows="4"><%= profile.bio %></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>身高 (cm)</label>
+                <input type="number" name="height" value="<%= profile.height %>">
+              </div>
+              <div class="form-group">
+                <label>体重 (kg)</label>
+                <input type="number" name="weight" value="<%= profile.weight %>">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>出生日期</label>
+                <input type="text" name="birth_date" value="<%= profile.birth_date %>">
+              </div>
+              <div class="form-group">
+                <label>出生地</label>
+                <input type="text" name="birth_place" value="<%= profile.birth_place %>">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>邮箱</label>
+                <input type="email" name="email" value="<%= profile.email %>">
+              </div>
+              <div class="form-group">
+                <label>电话</label>
+                <input type="text" name="phone" value="<%= profile.phone %>">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>地址</label>
+              <input type="text" name="address" value="<%= profile.address %>">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Twitter</label>
+                <input type="text" name="twitter" value="<%= profile.twitter %>">
+              </div>
+              <div class="form-group">
+                <label>LinkedIn</label>
+                <input type="text" name="linkedin" value="<%= profile.linkedin %>">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold" style="margin-top:16px;">保存修改</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ============ TAB: TIMELINE ============ -->
+      <div class="tab-content" id="tab-timeline" style="display:none;">
+        <div class="admin-card">
+          <h3>管理工作经历</h3>
+          <button class="btn btn-green btn-sm" onclick="openModal('modal-timeline-add')">+ 新增经历</button>
+
+          <table class="table-list" style="margin-top:16px;">
+            <thead>
+              <tr><th>排序</th><th>时间</th><th>职务</th><th>描述</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <% timeline.forEach(function(item) { %>
+                <tr>
+                  <td><%= item.sort_order %></td>
+                  <td><%= item.year %></td>
+                  <td><%= item.title %></td>
+                  <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><%= item.description || '-' %></td>
+                  <td class="actions">
+                    <a href="javascript:void(0)" class="btn btn-sm btn-gold"
+                       onclick="openEditTimeline(<%= item.id %>, '<%= item.year %>', '<%= item.title.replace(/'/g, "\\'") %>', '<%= (item.description || '').replace(/'/g, "\\'").replace(/\n/g, '\\n') %>', <%= item.sort_order %>)">编辑</a>
+                    <a href="/api/timeline/delete/<%= item.id %>" class="btn btn-sm btn-red" onclick="return confirm('确定删除？')">删除</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ TAB: SPEECHES ============ -->
+      <div class="tab-content" id="tab-speeches" style="display:none;">
+        <div class="admin-card">
+          <h3>管理重要讲话</h3>
+          <button class="btn btn-green btn-sm" onclick="openModal('modal-speech-add')">+ 新增讲话</button>
+
+          <table class="table-list" style="margin-top:16px;">
+            <thead>
+              <tr><th>日期</th><th>标题</th><th>分类</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <% speeches.forEach(function(item) { %>
+                <tr>
+                  <td><%= item.date %></td>
+                  <td><%= item.title %></td>
+                  <td><%= item.category %></td>
+                  <td class="actions">
+                    <a href="javascript:void(0)" class="btn btn-sm btn-gold"
+                       onclick="openEditSpeech(<%= item.id %>, '<%= item.title.replace(/'/g, "\\'") %>', '<%= item.date %>', '<%= (item.content || '').replace(/'/g, "\\'").replace(/\n/g, '\\n') %>', '<%= item.category %>')">编辑</a>
+                    <a href="/api/speeches/delete/<%= item.id %>" class="btn btn-sm btn-red" onclick="return confirm('确定删除？')">删除</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ TAB: SKILLS ============ -->
+      <div class="tab-content" id="tab-skills" style="display:none;">
+        <div class="admin-card">
+          <h3>管理专业能力</h3>
+          <button class="btn btn-green btn-sm" onclick="openModal('modal-skill-add')">+ 新增能力</button>
+
+          <table class="table-list" style="margin-top:16px;">
+            <thead>
+              <tr><th>排序</th><th>能力名称</th><th>掌握程度 (%)</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+              <% skills.forEach(function(item) { %>
+                <tr>
+                  <td><%= item.sort_order %></td>
+                  <td><%= item.name %></td>
+                  <td><%= item.level %>%</td>
+                  <td class="actions">
+                    <a href="javascript:void(0)" class="btn btn-sm btn-gold"
+                       onclick="openEditSkill(<%= item.id %>, '<%= item.name %>', <%= item.level %>, <%= item.sort_order %>)">编辑</a>
+                    <a href="/api/skills/delete/<%= item.id %>" class="btn btn-sm btn-red" onclick="return confirm('确定删除？')">删除</a>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ TAB: PASSWORD ============ -->
+      <div class="tab-content" id="tab-password" style="display:none;">
+        <div class="admin-card" style="max-width:500px;">
+          <h3>修改管理员密码</h3>
+          <form method="POST" action="/api/change-password">
+            <div class="form-group">
+              <label>当前密码</label>
+              <input type="password" name="current_password" required>
+            </div>
+            <div class="form-group">
+              <label>新密码</label>
+              <input type="password" name="new_password" required>
+            </div>
+            <div class="form-group">
+              <label>确认新密码</label>
+              <input type="password" name="confirm_password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">修改密码</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- Timeline Add Modal -->
+  <div class="modal-overlay" id="modal-timeline-add">
+    <div class="modal-box">
+      <h3>新增工作经历</h3>
+      <form method="POST" action="/api/timeline/add">
+        <div class="form-row">
+          <div class="form-group">
+            <label>时间</label>
+            <input type="text" name="year" placeholder="如: 2020-2024" required>
+          </div>
+          <div class="form-group">
+            <label>排序</label>
+            <input type="number" name="sort_order" value="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>职务/头衔</label>
+          <input type="text" name="title" required>
+        </div>
+        <div class="form-group">
+          <label>描述</label>
+          <textarea name="description" rows="3"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-green">保存</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-timeline-add')">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Timeline Edit Modal -->
+  <div class="modal-overlay" id="modal-timeline-edit">
+    <div class="modal-box">
+      <h3>编辑工作经历</h3>
+      <form id="form-timeline-edit" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>时间</label>
+            <input type="text" name="year" id="edit-timeline-year" required>
+          </div>
+          <div class="form-group">
+            <label>排序</label>
+            <input type="number" name="sort_order" id="edit-timeline-sort">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>职务/头衔</label>
+          <input type="text" name="title" id="edit-timeline-title" required>
+        </div>
+        <div class="form-group">
+          <label>描述</label>
+          <textarea name="description" id="edit-timeline-desc" rows="3"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-gold">保存</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-timeline-edit')">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Speech Add Modal -->
+  <div class="modal-overlay" id="modal-speech-add">
+    <div class="modal-box">
+      <h3>新增重要讲话</h3>
+      <form method="POST" action="/api/speeches/add">
+        <div class="form-row">
+          <div class="form-group">
+            <label>标题</label>
+            <input type="text" name="title" required>
+          </div>
+          <div class="form-group">
+            <label>日期</label>
+            <input type="date" name="date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>分类</label>
+          <select name="category">
+            <option value="外交政策">外交政策</option>
+            <option value="科技">科技</option>
+            <option value="国际事务">国际事务</option>
+            <option value="经济">经济</option>
+            <option value="社会">社会</option>
+            <option value="演讲">演讲</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>内容</label>
+          <textarea name="content" rows="5" required></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-green">保存</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-speech-add')">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Speech Edit Modal -->
+  <div class="modal-overlay" id="modal-speech-edit">
+    <div class="modal-box">
+      <h3>编辑重要讲话</h3>
+      <form id="form-speech-edit" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>标题</label>
+            <input type="text" name="title" id="edit-speech-title" required>
+          </div>
+          <div class="form-group">
+            <label>日期</label>
+            <input type="date" name="date" id="edit-speech-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>分类</label>
+          <select name="category" id="edit-speech-category">
+            <option value="外交政策">外交政策</option>
+            <option value="科技">科技</option>
+            <option value="国际事务">国际事务</option>
+            <option value="经济">经济</option>
+            <option value="社会">社会</option>
+            <option value="演讲">演讲</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>内容</label>
+          <textarea name="content" id="edit-speech-content" rows="5" required></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-gold">保存</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-speech-edit')">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skill Add Modal -->
+  <div class="modal-overlay" id="modal-skill-add">
+    <div class="modal-box">
+      <h3>新增专业能力</h3>
+      <form method="POST" action="/api/skills/add">
+        <div class="form-row">
+          <div class="form-group">
+            <label>能力名称</label>
+            <input type="text" name="name" required>
+          </div>
+          <div class="form-group">
+            <label>掌握程度 (0-100)</label>
+            <input type="number" name="level" value="80" min="0" max="100">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>排序</label>
+          <input type="number" name="sort_order" value="0">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-green">保存</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-skill-add')">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Skill Edit Modal -->
+  <div class="modal-overlay" id="modal-skill-edit">
+    <div class="modal-box">
+      <h3>编辑专业能力</h3>
+      <form id="form-skill-edit" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>能力名称</label>
+            <input type="text" name="name" id="edit-skill-name" required>
+          </div>
+          <div class="form-group">
+            <label>掌握程度 (0-100)</label>
+            <input type="number" name="level" id="edit-skill-level" min="0" max="100">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>排序</label>
+          <input type="number" name="sort_order" id="edit-skill-sort">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-gold">保存</button>
+          <button type="button" class="btn btn-sm" onclick="closeModal('modal-skill-edit')">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function showTab(name) {
+      document.querySelectorAll('.tab-content').forEach(function(el) { el.style.display = 'none'; });
+      document.querySelectorAll('.admin-nav a').forEach(function(el) { el.classList.remove('active'); });
+      document.getElementById('tab-' + name).style.display = 'block';
+      document.getElementById('nav-' + name).classList.add('active');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    function openEditTimeline(id, year, title, desc, sort) {
+      document.getElementById('form-timeline-edit').action = '/api/timeline/edit/' + id;
+      document.getElementById('edit-timeline-year').value = year;
+      document.getElementById('edit-timeline-title').value = title;
+      document.getElementById('edit-timeline-desc').value = desc.replace(/\\n/g, '\n');
+      document.getElementById('edit-timeline-sort').value = sort;
+      openModal('modal-timeline-edit');
+    }
+
+    function openEditSpeech(id, title, date, content, category) {
+      document.getElementById('form-speech-edit').action = '/api/speeches/edit/' + id;
+      document.getElementById('edit-speech-title').value = title;
+      document.getElementById('edit-speech-date').value = date;
+      document.getElementById('edit-speech-content').value = content.replace(/\\n/g, '\n');
+      document.getElementById('edit-speech-category').value = category;
+      openModal('modal-speech-edit');
+    }
+
+    function openEditSkill(id, name, level, sort) {
+      document.getElementById('form-skill-edit').action = '/api/skills/edit/' + id;
+      document.getElementById('edit-skill-name').value = name;
+      document.getElementById('edit-skill-level').value = level;
+      document.getElementById('edit-skill-sort').value = sort;
+      openModal('modal-skill-edit');
+    }
+
+    // Close modal on outside click
+    document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) overlay.classList.remove('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

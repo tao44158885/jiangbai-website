@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= profile.name %> - <%= profile.title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container">
+      <% if (profile.photo_url) { %>
+        <img src="<%= profile.photo_url %>" alt="<%= profile.name %>" class="hero-photo">
+      <% } else { %>
+        <div class="hero-photo" style="display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--gold);">姜</div>
+      <% } %>
+      <h1 class="hero-name"><%= profile.name %></h1>
+      <p class="hero-title"><%= profile.title %></p>
+      <p class="hero-subtitle"><%= profile.subtitle %></p>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="container">
+      <a href="#bio">个人简介</a>
+      <a href="#timeline">工作经历</a>
+      <a href="#speeches">重要讲话</a>
+      <a href="#skills">专业能力</a>
+      <a href="#contact">联系方式</a>
+    </div>
+  </nav>
+
+  <!-- Bio Section -->
+  <section class="section" id="bio">
+    <div class="container">
+      <h2 class="section-title">个人简介</h2>
+      <div class="section-line"></div>
+      <div class="bio-grid">
+        <div>
+          <p class="bio-text"><%= profile.bio %></p>
+        </div>
+        <div class="info-card">
+          <h3>基本信息</h3>
+          <div class="info-item">
+            <span class="info-label">姓名</span>
+            <span class="info-value"><%= profile.name %></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">职务</span>
+            <span class="info-value"><%= profile.title %></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">身高</span>
+            <span class="info-value"><%= profile.height %> cm</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">体重</span>
+            <span class="info-value"><%= profile.weight %> kg</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">出生日期</span>
+            <span class="info-value"><%= profile.birth_date %></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">出生地</span>
+            <span class="info-value"><%= profile.birth_place %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline Section -->
+  <section class="section" id="timeline">
+    <div class="container">
+      <h2 class="section-title">工作经历</h2>
+      <div class="section-line"></div>
+      <div class="timeline">
+        <% timeline.forEach(function(item) { %>
+          <div class="timeline-item">
+            <div class="timeline-year"><%= item.year %></div>
+            <div class="timeline-title"><%= item.title %></div>
+            <% if (item.description) { %>
+              <div class="timeline-desc"><%= item.description %></div>
+            <% } %>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Speeches Section -->
+  <section class="section" id="speeches">
+    <div class="container">
+      <h2 class="section-title">重要讲话</h2>
+      <div class="section-line"></div>
+      <div class="speeches-grid">
+        <% speeches.forEach(function(speech) { %>
+          <div class="speech-card">
+            <span class="speech-category"><%= speech.category %></span>
+            <h3 class="speech-title"><%= speech.title %></h3>
+            <p class="speech-date"><%= speech.date %></p>
+            <p class="speech-content"><%= speech.content %></p>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section class="section" id="skills">
+    <div class="container">
+      <h2 class="section-title">专业能力</h2>
+      <div class="section-line"></div>
+      <div class="skills-grid">
+        <% skills.forEach(function(skill) { %>
+          <div class="skill-item">
+            <div class="skill-name"><%= skill.name %></div>
+            <div class="skill-bar">
+              <div class="skill-fill" style="width: <%= skill.level %>%"></div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="section" id="contact">
+    <div class="container">
+      <h2 class="section-title">联系方式</h2>
+      <div class="section-line"></div>
+      <div class="info-card" style="max-width:500px;margin:0 auto;">
+        <div class="info-item">
+          <span class="info-label">邮箱</span>
+          <span class="info-value"><%= profile.email %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">电话</span>
+          <span class="info-value"><%= profile.phone %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">地址</span>
+          <span class="info-value"><%= profile.address %></span>
+        </div>
+        <% if (profile.twitter) { %>
+          <div class="info-item">
+            <span class="info-label">Twitter</span>
+            <span class="info-value"><%= profile.twitter %></span>
+          </div>
+        <% } %>
+        <% if (profile.linkedin) { %>
+          <div class="info-item">
+            <span class="info-label">LinkedIn</span>
+            <span class="info-value"><%= profile.linkedin %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 <strong><%= profile.name %></strong> 官方个人网站. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
